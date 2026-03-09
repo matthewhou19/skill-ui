@@ -4,11 +4,12 @@ import { Sidebar } from './components/layout/Sidebar';
 import { SkillDetailPage } from './pages/SkillDetailPage';
 import { SkillEditorPage } from './pages/SkillEditorPage';
 import { MergePage } from './pages/MergePage';
+import { DiscoverPage } from './pages/DiscoverPage';
 import { useSkills, useProjects } from './hooks/useSkills';
 import { api } from './lib/api';
 import type { SkillListItem } from './types/skill';
 
-type View = 'none' | 'detail' | 'create' | 'edit' | 'merge';
+type View = 'none' | 'detail' | 'create' | 'edit' | 'merge' | 'discover';
 
 function App() {
   const [search, setSearch] = useState('');
@@ -43,6 +44,11 @@ function App() {
   const handleMerge = useCallback(() => {
     setSelectedSkill(null);
     setView('merge');
+  }, []);
+
+  const handleDiscover = useCallback(() => {
+    setSelectedSkill(null);
+    setView('discover');
   }, []);
 
   const handleBack = useCallback(() => {
@@ -126,6 +132,8 @@ function App() {
             onCancel={handleBack}
           />
         );
+      case 'discover':
+        return <DiscoverPage onInstalled={refresh} />;
       default:
         return null;
     }
@@ -149,6 +157,7 @@ function App() {
     onCreateNew: handleCreateNew,
     onMerge: handleMerge,
     onCreateProject: handleCreateProject,
+    onDiscover: handleDiscover,
     onSkillDropped: handleSkillDropped,
   };
 

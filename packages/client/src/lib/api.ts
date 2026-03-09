@@ -7,6 +7,12 @@ import type {
   MergePreview,
   ProjectInfo,
 } from '../types/skill';
+import type {
+  Recommendation,
+  DiscoveryJob,
+  DiscoveryStatus,
+  DiscoveryResponse,
+} from '../types/discovery';
 
 const API_BASE = '/api';
 
@@ -124,6 +130,37 @@ export const api = {
     return request('/projects/unassign', {
       method: 'POST',
       body: JSON.stringify({ skillId }),
+    });
+  },
+
+  // Discovery
+  getDiscoveryStatus(): Promise<DiscoveryStatus> {
+    return request('/discovery/status');
+  },
+
+  getRecommendations(filter?: string): Promise<Recommendation[]> {
+    const qs = filter ? `?filter=${filter}` : '';
+    return request(`/discovery/recommendations${qs}`);
+  },
+
+  runDiscovery(query?: string): Promise<DiscoveryResponse> {
+    return request('/discovery/run', {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    });
+  },
+
+  getJobStatus(jobId: string): Promise<DiscoveryJob> {
+    return request(`/discovery/jobs/${jobId}`);
+  },
+
+  updateRecommendation(
+    skillId: string,
+    action: 'save' | 'dismiss' | 'install'
+  ): Promise<{ success: boolean; installedSkillId?: string }> {
+    return request(`/discovery/recommendations/${skillId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ action }),
     });
   },
 };

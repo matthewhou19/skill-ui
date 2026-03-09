@@ -20,6 +20,7 @@ import {
   Shield,
   BookOpen,
   Folder,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import type { SkillListItem, ProjectInfo } from '../../types/skill';
@@ -73,6 +74,7 @@ interface SidebarProps {
   onCreateNew: () => void;
   onMerge: () => void;
   onCreateProject: () => void;
+  onDiscover?: () => void;
   onSkillDropped?: () => void;
   fullWidth?: boolean;
 }
@@ -92,6 +94,7 @@ export function Sidebar({
   onCreateNew,
   onMerge,
   onCreateProject,
+  onDiscover,
   onSkillDropped,
   fullWidth = false,
 }: SidebarProps) {
@@ -216,6 +219,14 @@ export function Sidebar({
             <FolderPlus className="w-4 h-4" />
             {fullWidth && <span>New Project</span>}
           </button>
+          {onDiscover && (
+            <button onClick={onDiscover}
+              className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-gradient-to-r from-purple-500 to-indigo-500 text-white hover:from-purple-600 hover:to-indigo-600 text-sm"
+              title="Discover skills">
+              <Sparkles className="w-4 h-4" />
+              {fullWidth && <span>Discover</span>}
+            </button>
+          )}
           <span className="ml-auto text-xs text-gray-400">
             {skills.length} skill{skills.length !== 1 ? 's' : ''}
           </span>
