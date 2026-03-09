@@ -94,7 +94,7 @@ function App() {
     } catch (err) {
       toastCtx.toast(`Failed to create project: ${err}`, 'error');
     }
-  }, [newProjectName, refreshProjects]);
+  }, [newProjectName, refreshProjects, toastCtx]);
 
   const renderContent = () => {
     switch (view) {
