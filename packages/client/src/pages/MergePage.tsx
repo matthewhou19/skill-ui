@@ -3,6 +3,8 @@ import { ArrowLeft, GitMerge, Eye } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { api } from '../lib/api';
+import { useToast } from '../hooks/useToast';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import type { SkillListItem, MergePreview } from '../types/skill';
 
 interface MergePageProps {
@@ -21,11 +23,12 @@ export function MergePage({ skills, onMerged, onCancel }: MergePageProps) {
   const [preview, setPreview] = useState<MergePreview | null>(null);
   const [loading, setLoading] = useState(false);
   const [merging, setMerging] = useState(false);
+  const { toast } = useToast();
+  const [confirmMerge, setConfirmMerge] = useState(false);
 
   const handlePreview = async () => {
     if (!sourceId || !targetId || !newName.trim()) {
-      alert('Please select both skills and provide a name');
-      return;
+      toast('Please select both skills and provide a name', 'error'); return;
     }
     setLoading(true);
     try {
@@ -37,33 +40,23 @@ export function MergePage({ skills, onMerged, onCancel }: MergePageProps) {
       });
       setPreview(result);
     } catch (err) {
-      alert(`Preview failed: ${err}`);
+      toast(`Preview failed: ${err}`, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleMerge = async () => {
-    if (
-      !confirm(
-        `Create merged skill "${newName}"? The original skills will not be deleted.`
-      )
-    )
-      return;
-
     setMerging(true);
     try {
-      await api.executeMerge({
-        sourceId,
-        targetId,
-        strategy,
-        newName: newName.trim(),
-      });
+      await api.executeMerge({ sourceId, targetId, strategy, newName: newName.trim() });
+      toast(`Merged skill "${newName}" created!`, 'success');
       onMerged();
     } catch (err) {
-      alert(`Merge failed: ${err}`);
+      toast(`Merge failed: ${err}`, 'error');
     } finally {
       setMerging(false);
+      setConfirmMerge(false);
     }
   };
 
@@ -175,7 +168,7 @@ export function MergePage({ skills, onMerged, onCancel }: MergePageProps) {
           </button>
           {preview && (
             <button
-              onClick={handleMerge}
+              onClick={() => setConfirmMerge(true)}
               disabled={merging}
               className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg
                          hover:bg-purple-700 transition-colors disabled:opacity-50 text-sm"
@@ -225,6 +218,15 @@ export function MergePage({ skills, onMerged, onCancel }: MergePageProps) {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmMerge}
+        title={`Create "${newName}"?`}
+        message="The original skills will not be deleted."
+        confirmLabel="Create Merged Skill"
+        confirmClass="bg-purple-600 hover:bg-purple-700 text-white"
+        onConfirm={handleMerge}
+        onCancel={() => setConfirmMerge(false)}
+      />
     </div>
   );
 }
