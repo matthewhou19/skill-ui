@@ -6,3 +6,4 @@ dist/
 nul
 tmp_skills.json
 .claude/settings.local.json
+CLAUDE.md
