@@ -8,10 +8,13 @@ import { DiscoverPage } from './pages/DiscoverPage';
 import { useSkills, useProjects } from './hooks/useSkills';
 import { api } from './lib/api';
 import type { SkillListItem } from './types/skill';
+import { Toaster } from './components/ui/Toast';
+import { ToastContext, useToastState } from './hooks/useToast';
 
 type View = 'none' | 'detail' | 'create' | 'edit' | 'merge' | 'discover';
 
 function App() {
+  const toastCtx = useToastState();
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [view, setView] = useState<View>('none');
@@ -89,7 +92,7 @@ function App() {
       setShowNewProject(false);
       setNewProjectName('');
     } catch (err) {
-      alert(`Failed: ${err}`);
+      toastCtx.toast(`Failed to create project: ${err}`, 'error');
     }
   }, [newProjectName, refreshProjects]);
 
@@ -206,32 +209,31 @@ function App() {
     </div>
   );
 
-  // Full-width skill list when nothing is open
-  if (view === 'none') {
-    return (
-      <div className="flex h-screen bg-gray-50">
-        <Sidebar {...sidebarProps} fullWidth />
-        {newProjectDialog}
-      </div>
-    );
-  }
-
-  // Detail / edit / create / merge — full-screen with back button
   return (
-    <div className="h-screen bg-gray-50 flex flex-col">
-      <div className="border-b border-gray-200 bg-white px-4 py-2">
-        <button
-          onClick={() => setView('none')}
-          className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900
-                     transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to skills
-        </button>
-      </div>
-      <main className="flex-1 overflow-auto">{renderContent()}</main>
-      {newProjectDialog}
-    </div>
+    <ToastContext.Provider value={toastCtx}>
+      {view === 'none' ? (
+        <div className="flex h-screen bg-gray-50">
+          <Sidebar {...sidebarProps} fullWidth />
+          {newProjectDialog}
+        </div>
+      ) : (
+        <div className="h-screen bg-gray-50 flex flex-col">
+          <div className="border-b border-gray-200 bg-white px-4 py-2">
+            <button
+              onClick={() => setView('none')}
+              className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900
+                         transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to skills
+            </button>
+          </div>
+          <main className="flex-1 overflow-auto">{renderContent()}</main>
+          {newProjectDialog}
+        </div>
+      )}
+      <Toaster />
+    </ToastContext.Provider>
   );
 }
 
