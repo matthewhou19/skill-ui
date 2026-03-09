@@ -8,10 +8,13 @@ import {
   Shield,
   Zap,
   FolderOpen,
+  CheckCircle,
 } from 'lucide-react';
 import { useSkillDetail } from '../hooks/useSkills';
 import { api } from '../lib/api';
 import type { SkillListItem, ProjectInfo } from '../types/skill';
+import { useToast } from '../hooks/useToast';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 
 interface SkillDetailPageProps {
   skill: SkillListItem;
@@ -30,24 +33,45 @@ export function SkillDetailPage({
 }: SkillDetailPageProps) {
   const { skill: detail, loading } = useSkillDetail(skill.id);
   const [deleting, setDeleting] = useState(false);
+  const { toast } = useToast();
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const handleDelete = async () => {
-    if (!confirm(`Archive "${skill.name}"? It will be moved to skills-archive.`)) return;
     setDeleting(true);
     try {
       await api.deleteSkill(skill.id);
       onDeleted();
     } catch (err) {
-      alert(`Failed to delete: ${err}`);
+      toast(`Failed to archive: ${err}`, 'error');
     } finally {
       setDeleting(false);
+      setConfirmArchive(false);
     }
   };
 
-  if (loading || !detail) {
+  if (loading) {
     return (
-      <div className="p-8 text-gray-400">
-        {loading ? 'Loading...' : 'Skill not found'}
+      <div className="max-w-4xl mx-auto p-8 animate-pulse">
+        <div className="h-8 bg-gray-200 rounded w-1/3 mb-3" />
+        <div className="h-4 bg-gray-100 rounded w-2/3 mb-6" />
+        <div className="grid grid-cols-4 gap-3 mb-6">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-16 bg-gray-100 rounded-lg" />
+          ))}
+        </div>
+        <div className="h-40 bg-gray-100 rounded-lg" />
+      </div>
+    );
+  }
+  if (!detail) {
+    return (
+      <div className="max-w-4xl mx-auto p-8">
+        <div className="p-8 text-center text-gray-400 border border-dashed border-gray-200 rounded-xl">
+          <span className="text-4xl mb-3 block">🔍</span>
+          <p className="font-medium text-gray-500">Skill not found</p>
+          <p className="text-sm mt-1">It may have been deleted or moved.</p>
+        </div>
       </div>
     );
   }
@@ -90,7 +114,7 @@ export function SkillDetailPage({
             Edit
           </button>
           <button
-            onClick={handleDelete}
+            onClick={() => setConfirmArchive(true)}
             disabled={deleting}
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 text-amber-700
                        rounded-lg hover:bg-amber-100 transition-colors disabled:opacity-50"
@@ -137,7 +161,7 @@ export function SkillDetailPage({
               }
               onProjectChanged();
             } catch (err) {
-              alert(`Failed: ${err}`);
+              toast(`Failed to update project: ${err}`, 'error');
             }
           }}
           className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg
@@ -214,16 +238,29 @@ export function SkillDetailPage({
       <div className="border-t border-gray-200 pt-4 flex items-center gap-3">
         <span className="text-xs text-gray-400 font-mono truncate">{detail.filePath}</span>
         <button
-          onClick={() => {
-            navigator.clipboard.writeText(detail.rawContent);
+          onClick={async () => {
+            await navigator.clipboard.writeText(detail.rawContent);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
           }}
-          className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700
-                     transition-colors shrink-0"
+          className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 transition-colors shrink-0"
         >
-          <Copy className="w-3.5 h-3.5" />
-          Copy raw
+          {copied ? (
+            <><CheckCircle className="w-3.5 h-3.5 text-emerald-500" />Copied!</>
+          ) : (
+            <><Copy className="w-3.5 h-3.5" />Copy raw</>
+          )}
         </button>
       </div>
+      <ConfirmDialog
+        open={confirmArchive}
+        title={`Archive "${skill.name}"?`}
+        message="It will be moved to skills-archive and can be restored later."
+        confirmLabel="Archive"
+        confirmClass="bg-amber-600 hover:bg-amber-700 text-white"
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmArchive(false)}
+      />
     </div>
   );
 }
