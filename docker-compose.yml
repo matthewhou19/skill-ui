@@ -1,0 +1,12 @@
+services:
+  skill-ui:
+    build: .
+    container_name: skill-ui
+    ports:
+      - "3001:3001"
+    volumes:
+      # Mount host's ~/.claude into container so skills can be read/written
+      - ~/.claude:/root/.claude
+    environment:
+      - PORT=3001
+    restart: unless-stopped
