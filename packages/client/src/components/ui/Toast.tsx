@@ -1,5 +1,5 @@
 import { X, CheckCircle, AlertCircle, Info } from 'lucide-react';
-import { ToastContext, useToastState } from '../../hooks/useToast';
+import { useToast } from '../../hooks/useToast';
 import type { Toast, ToastType } from '../../hooks/useToast';
 
 const ICONS: Record<ToastType, React.ComponentType<{ className?: string }>> = {
@@ -37,16 +37,14 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
 }
 
 export function Toaster() {
-  const ctx = useToastState();
+  const { toasts, dismiss } = useToast();
   return (
-    <ToastContext.Provider value={ctx}>
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-80 pointer-events-none">
-        {ctx.toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto">
-            <ToastItem toast={t} onDismiss={() => ctx.dismiss(t.id)} />
-          </div>
-        ))}
-      </div>
-    </ToastContext.Provider>
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-80 pointer-events-none">
+      {toasts.map((t) => (
+        <div key={t.id} className="pointer-events-auto">
+          <ToastItem toast={t} onDismiss={() => dismiss(t.id)} />
+        </div>
+      ))}
+    </div>
   );
 }
