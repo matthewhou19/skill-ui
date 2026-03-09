@@ -3,6 +3,7 @@ import { Save, ArrowLeft, Plus, X } from 'lucide-react';
 import MDEditor from '@uiw/react-md-editor';
 import { api } from '../lib/api';
 import { useSkillDetail } from '../hooks/useSkills';
+import { useToast } from '../hooks/useToast';
 import type { SkillFrontmatter } from '../types/skill';
 
 interface SkillEditorPageProps {
@@ -37,6 +38,7 @@ export function SkillEditorPage({
   const [saving, setSaving] = useState(false);
   const [tagInput, setTagInput] = useState('');
   const [triggerInput, setTriggerInput] = useState('');
+  const { toast } = useToast();
 
   // Load existing skill data when editing
   useEffect(() => {
@@ -84,12 +86,10 @@ export function SkillEditorPage({
 
   const handleSave = async () => {
     if (!skillName.trim()) {
-      alert('Skill name is required');
-      return;
+      toast('Skill name is required', 'error'); return;
     }
     if (!frontmatter.description?.trim()) {
-      alert('Description is required');
-      return;
+      toast('Description is required', 'error'); return;
     }
 
     setSaving(true);
@@ -108,7 +108,7 @@ export function SkillEditorPage({
       }
       onSaved();
     } catch (err) {
-      alert(`Failed to save: ${err}`);
+      toast(`Failed to save: ${err}`, 'error');
     } finally {
       setSaving(false);
     }
@@ -162,6 +162,9 @@ export function SkillEditorPage({
                            focus:outline-none focus:ring-2 focus:ring-indigo-500
                            disabled:bg-gray-50 disabled:text-gray-500"
               />
+              {!!editId && (
+                <p className="text-xs text-gray-400 mt-1">Name cannot be changed after creation.</p>
+              )}
             </div>
             <div>
               <label className="block text-xs text-gray-500 mb-1">
