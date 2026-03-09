@@ -236,9 +236,25 @@ export function Sidebar({
       {/* Project cards grid */}
       <div className="flex-1 overflow-y-auto">
         {loading ? (
-          <div className="p-8 text-center text-gray-400 text-sm">Loading skills...</div>
+          <div className="space-y-1 px-2 pt-3">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-9 bg-gray-100 rounded-lg animate-pulse" style={{ opacity: 1 - i * 0.12 }} />
+            ))}
+          </div>
         ) : grouped.length === 0 ? (
-          <div className="p-8 text-center text-gray-400 text-sm">No skills found</div>
+          <div className="px-4 py-8 text-center">
+            {(search || typeFilter) ? (
+              <>
+                <p className="text-sm font-medium text-gray-500">No results</p>
+                <p className="text-xs text-gray-400 mt-1">Try a different search or filter.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-medium text-gray-500">No skills yet</p>
+                <p className="text-xs text-gray-400 mt-1">Create your first skill or install one from Discover.</p>
+              </>
+            )}
+          </div>
         ) : (
           <div className={fullWidth ? 'max-w-6xl mx-auto w-full p-6' : 'p-3'}>
             {/* Card grid */}
