@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+nul
+tmp_skills.json
+.claude/settings.local.json
