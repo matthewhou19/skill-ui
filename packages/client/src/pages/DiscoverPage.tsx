@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useDiscovery, useJobPoller } from '../hooks/useDiscovery';
 import { api } from '../lib/api';
+import { useToast } from '../hooks/useToast';
 import type { Recommendation } from '../types/discovery';
 
 type Tab = 'new' | 'saved' | 'dismissed';
@@ -29,6 +30,7 @@ export function DiscoverPage({ onInstalled }: DiscoverPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [runningJobId, setRunningJobId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const { recommendations, status, loading, refresh } = useDiscovery(activeTab);
   const runningJob = useJobPoller(runningJobId);
@@ -52,7 +54,7 @@ export function DiscoverPage({ onInstalled }: DiscoverPageProps) {
         setRunningJobId(res.jobId);
       }
     } catch (err) {
-      alert(`Failed to start discovery: ${err}`);
+      toast(`Failed to start discovery: ${err}`, 'error');
     }
   }, [searchQuery]);
 
@@ -62,11 +64,12 @@ export function DiscoverPage({ onInstalled }: DiscoverPageProps) {
       try {
         await api.updateRecommendation(skillId, action);
         if (action === 'install') {
+          toast('Skill installed successfully!', 'success');
           onInstalled();
         }
         refresh();
       } catch (err) {
-        alert(`Action failed: ${err}`);
+        toast(`Action failed: ${err}`, 'error');
       } finally {
         setActionLoading(null);
       }
@@ -205,12 +208,41 @@ export function DiscoverPage({ onInstalled }: DiscoverPageProps) {
 
       {/* Recommendation cards */}
       {loading ? (
-        <div className="p-12 text-center text-gray-400">Loading...</div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="border border-gray-200 rounded-xl bg-white p-4 animate-pulse">
+              <div className="flex justify-between mb-3">
+                <div className="h-4 bg-gray-200 rounded w-1/2" />
+                <div className="h-4 bg-gray-100 rounded w-8" />
+              </div>
+              <div className="h-3 bg-gray-100 rounded w-full mb-2" />
+              <div className="h-3 bg-gray-100 rounded w-3/4 mb-4" />
+              <div className="flex gap-2">
+                <div className="h-6 bg-gray-100 rounded w-16" />
+                <div className="h-6 bg-gray-100 rounded w-16" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : recommendations.length === 0 ? (
-        <div className="p-12 text-center text-gray-400">
-          {status?.hasProfile
-            ? `No ${activeTab} recommendations. Try running discovery.`
-            : 'Click "Run Discovery" to get AI-powered skill recommendations.'}
+        <div className="p-12 text-center">
+          <span className="text-4xl mb-3 block">
+            {activeTab === 'new' ? '✨' : activeTab === 'saved' ? '🔖' : '👁️'}
+          </span>
+          <p className="font-medium text-gray-500 mb-1">
+            {activeTab === 'new' && !status?.hasProfile
+              ? 'No recommendations yet'
+              : `No ${activeTab} skills`}
+          </p>
+          <p className="text-sm text-gray-400">
+            {activeTab === 'new' && !status?.hasProfile
+              ? 'Run discovery to get AI-powered recommendations based on your workflow.'
+              : activeTab === 'new'
+                ? 'All caught up! Run discovery again to find new skills.'
+                : activeTab === 'saved'
+                  ? 'Save skills from the New tab to review later.'
+                  : 'No dismissed skills.'}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
