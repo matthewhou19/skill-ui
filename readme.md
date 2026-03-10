@@ -43,7 +43,7 @@ The Discover feature uses the [Anthropic SDK](https://github.com/anthropic-ai/an
 2. Search the web for Claude Code skills (via `web_search` tool)
 3. Rank and recommend skills based on your workflow
 
-Authentication is automatic — it reads your Claude Code OAuth token from `~/.claude/.credentials.json` (set up via `claude setup-token`). No separate API key needed.
+Authentication reads your Claude Code OAuth token from `~/.claude/.credentials.json` automatically (set up via `claude setup-token`). No separate API key needed.
 
 ## Project structure
 
@@ -59,3 +59,7 @@ packages/
 - **Frontend** — React 19, Vite, Tailwind CSS 4, Lucide icons
 - **AI** — @anthropic-ai/sdk, web_search tool
 - **Deploy** — Docker (multi-stage build, single container)
+
+## Related reading
+
+[Your AI Agent Is Missing a Brain Layer](https://dev.to/matthewhou) — why multi-agent systems break at scale, and what the missing L1 memory layer means for how we build tools like this one.
